@@ -47,7 +47,7 @@ cnfrs_member=$(echo "$MONGO_URI" | jq -r .cnfrsMembers)
 
 if [[ $EXPORT_MONGOS = true ]]; then
 	echo "Starting exporter for mongos"
-	exporter_cmd="/opt/mongodb_exporter --mongodb.uri=$MONGOS_URI --compatible-mode --collect-all --web.listen-address=:9216 --mongodb.direct-connect=false"
+	exporter_cmd="/opt/bitnami/mongodb-exporter --mongodb.uri=$MONGOS_URI --compatible-mode --collect-all --web.listen-address=:9216 --mongodb.direct-connect=false"
 	if [[ "$cnfrs_member" == "" || "$cnfrs_member" == "null" ]] && [[ "$shard_members" == "" || "$shard_members" == "null" ]]; then
 	$exporter_cmd
 	else
@@ -62,7 +62,7 @@ if [[ $cnfrs_member != "" && $cnfrs_member != "null" ]]; then
 	if [[ ${TLS_ENABLED} = true ]]; then
 	  mongodb_uri="$mongodb_uri/?tls=true&lsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	fi
-	/opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:9217 &
+	/opt/bitnami/mongodb-exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:9217 &
 else
 	echo "CNFRS members list is empty"
 fi
@@ -81,11 +81,12 @@ if [[ $shard_members != "" ]]; then
 		mongodb_uri="$mongodb_uri/?tls=true&tlsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	  fi
 	  if [[ $number_of_shards != $((i+1)) ]]; then
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
+	  /opt/bitnami/mongodb-exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
 	  else
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i))
+	  /opt/bitnami/mongodb-exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i))
 	  fi
 	done
 else
 	echo "DATARS members list is empty"
 fi
+
