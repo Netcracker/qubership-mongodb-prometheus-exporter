@@ -10,7 +10,7 @@
 * `./Dockerfile` - the Dockerfile for MongoDB Prometheus Exporter docker image.
 * `./run.sh` - the entrypoint of Docker image.
 
-## Artifacts Described
+## Artifacts Described 
 
 The delivery of this repository contains the following artifact:
 
