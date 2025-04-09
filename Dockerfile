@@ -2,7 +2,7 @@
 FROM percona/mongodb_exporter:0.44.0
 
 # Install dependencies: openssl, ca-certificates, curl, jq, bash
-USER 65535
+# USER 65535
 RUN apk add --no-cache \
     openssl \
     ca-certificates \
