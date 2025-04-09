@@ -1,4 +1,4 @@
-# Use the latest official Alpine image (latest version)
+# Use the latest official Alpine image
 FROM alpine:latest
 
 # Define the TARGETARCH argument (which will be automatically set by Docker during the build)
@@ -9,7 +9,8 @@ RUN echo 'http://dl-cdn.alpinelinux.org/alpine/edge/main' > /etc/apk/repositorie
     && apk add --no-cache openssl ca-certificates curl jq bash
 
 # Download the latest MongoDB Exporter binary based on the architecture (amd64 or arm64)
-RUN wget -qO- https://github.com/percona/mongodb_exporter/releases/latest/download/mongodb_exporter-$(curl -s https://api.github.com/repos/percona/mongodb_exporter/releases/latest | jq -r .tag_name)-linux-"${TARGETARCH}".tar.gz \
+RUN export VERSION=$(curl -s https://api.github.com/repos/percona/mongodb_exporter/releases/latest | jq -r .tag_name) && \
+    wget -qO- https://github.com/percona/mongodb_exporter/releases/download/${VERSION}/mongodb_exporter-${VERSION}-linux-"${TARGETARCH}".tar.gz \
     | tar xvzf - -C /opt/ --strip-components=1
 
 # Add the run.sh script
