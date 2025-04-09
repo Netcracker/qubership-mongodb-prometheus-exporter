@@ -26,7 +26,7 @@ COPY --from=build-stage /bin/bash /usr/bin/bash
 COPY --from=build-stage /bin/bash /bin/bash
 COPY --from=build-stage /usr/bin/curl /usr/bin/curl
 COPY --from=build-stage /usr/bin/jq /usr/bin/jq
-COPY --from=build-stage /usr/lib/ssl /usr/lib/ssl
+COPY --from=build-stage /usr/bin/openssl /usr/bin/openssl
 COPY --from=build-stage /etc/ssl/certs /etc/ssl/certs
 
 # Add your custom run.sh script to the /opt directory
