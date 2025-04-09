@@ -1,21 +1,11 @@
-# Use the bitnami/mongodb-exporter:0.36.0 image as the base image
-FROM bitnami/mongodb-exporter:0.36.0
+FROM artifactorycn.netcracker.com:17064/alpine:3.20.2
 
-# Install dependencies: openssl, ca-certificates, curl, jq, bash
-USER root
-RUN apt-get update && apt-get install -y \
-    openssl \
-    ca-certificates \
-    curl \
-    jq \
-    bash \
-    && rm -rf /var/lib/apt/lists/*
+RUN echo 'http://yumsrv03cn.netcracker.com/apk/alpine3.20/main/' > /etc/apk/repositories \
+    && apk add --no-cache openssl ca-certificates curl jq bash
 
-# Add your custom run.sh script to the /opt directory
+RUN wget -qO- https://artifactorycn.netcracker.com/nc.thirdparty.files/percona/mongodb_exporter/mongodb_exporter-0.36.0.linux-amd64.tar.gz | tar xvzf - -C /opt/  --strip-components=1
+
 ADD ./run.sh /opt/
-
-# Make the script executable
 RUN chmod +x /opt/run.sh
 
-# Switch to the non-root user (if needed)
 USER 1001
