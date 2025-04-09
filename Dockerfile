@@ -11,7 +11,7 @@ RUN apk update && apk add --no-cache \
     && rm -rf /var/cache/apk/*
 
 # Stage 2: Final image with Percona MongoDB exporter
-FROM percona/mongodb-exporter:0.36.0
+FROM percona/mongodb_exporter:0.36.0
 
 # Switch to root user for installing dependencies
 USER root
