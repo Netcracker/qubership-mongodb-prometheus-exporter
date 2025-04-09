@@ -1,22 +1,36 @@
-# Use the percona/mongodb_exporter:0.36 as the base image
-FROM percona/mongodb_exporter:0.36 as base
+# Stage 1: Build stage
+FROM alpine:3.18 as build-stage
 
-# Install necessary dependencies
-RUN apt-get update && apt-get install -y \
+# Install necessary dependencies to build the application
+RUN apk update && apk add --no-cache \
+    bash \
     openssl \
     ca-certificates \
     curl \
     jq \
-    bash \
-    coreutils \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/cache/apk/*
 
-# Add your custom run.sh script to the /opt directory and make it executable
+# Stage 2: Final image with Percona MongoDB exporter
+FROM percona/mongodb-exporter:0.36.0
+
+# Switch to root user for installing dependencies
+USER root
+
+# Copy the necessary binaries/libraries from the build stage
+COPY --from=build-stage /usr/bin/bash /usr/bin/bash
+COPY --from=build-stage /usr/bin/curl /usr/bin/curl
+COPY --from=build-stage /usr/bin/jq /usr/bin/jq
+COPY --from=build-stage /usr/lib/ssl /usr/lib/ssl
+COPY --from=build-stage /etc/ssl/certs /etc/ssl/certs
+
+# Add your custom run.sh script to the /opt directory
 ADD ./run.sh /opt/
+
+# Make the script executable
 RUN chmod +x /opt/run.sh
 
-# Switch back to the non-root user (if needed)
+# Switch to the non-root user (if needed)
 USER 1001
 
-# Define the default command
-CMD ["/opt/run.sh"]
+# Optionally, set the entrypoint (if applicable)
+# ENTRYPOINT ["/opt/run.sh"]
