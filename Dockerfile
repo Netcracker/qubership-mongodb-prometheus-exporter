@@ -18,9 +18,6 @@ RUN which openssl
 # Stage 2: Final image with Percona MongoDB exporter
 FROM percona/mongodb_exporter:0.36.0
 
-# Switch to root user for installing dependencies
-USER root
-
 # Copy the necessary binaries/libraries from the build stage
 COPY --from=build-stage /bin/bash /usr/bin/bash
 COPY --from=build-stage /bin/bash /bin/bash
@@ -33,7 +30,7 @@ COPY --from=build-stage /etc/ssl/certs /etc/ssl/certs
 ADD ./run.sh /opt/
 
 # Make the script executable
-RUN chmod +x /opt/run.sh
+# RUN chmod +x /opt/run.sh
 
 # Switch to the non-root user (if needed)
 USER 1001
