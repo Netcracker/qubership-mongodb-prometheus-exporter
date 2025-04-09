@@ -2,7 +2,7 @@
 FROM percona/mongodb_exporter:0.36
 
 # Install dependencies: openssl, ca-certificates, curl, jq, bash
-USER root
+#USER root
 #RUN apt-get update && apt-get install -y \
 #    openssl \
 #    ca-certificates \
