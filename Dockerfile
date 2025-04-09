@@ -28,7 +28,7 @@ COPY --from=build-stage /etc/ssl/certs /etc/ssl/certs
 
 # Add your custom run.sh script to the /opt directory
 ADD ./run.sh /opt/
-RUN ls -l /opt
+RUN ls -l
 
 # Make the script executable
 # RUN chmod +x /opt/run.sh
