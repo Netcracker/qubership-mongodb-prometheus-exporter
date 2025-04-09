@@ -1,5 +1,5 @@
 # Use the bitnami/mongodb-exporter:0.36.0 image as the base image
-FROM percona/mongodb_exporter:0.36-arm64v8
+FROM percona/mongodb_exporter:0.36
 
 # Install dependencies: openssl, ca-certificates, curl, jq, bash
 USER root
