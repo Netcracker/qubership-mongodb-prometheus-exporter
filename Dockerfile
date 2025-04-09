@@ -1,22 +1,16 @@
-# Use the official Alpine image
-FROM alpine:3.20.2
+# Use the latest official Alpine image (latest version)
+FROM alpine:latest
 
-# Define an argument for architecture
+# Define the TARGETARCH argument (which will be automatically set by Docker during the build)
 ARG TARGETARCH
 
 # Update the APK repositories to use the official Alpine repository
 RUN echo 'http://dl-cdn.alpinelinux.org/alpine/edge/main' > /etc/apk/repositories \
     && apk add --no-cache openssl ca-certificates curl jq bash
 
-# Download the MongoDB exporter based on the architecture (amd64 or arm64)
-RUN if [ "${TARGETARCH}" = "amd64" ]; then \
-        wget -qO- https://github.com/percona/mongodb_exporter/releases/download/v0.36.0/mongodb_exporter-0.36.0.linux-amd64.tar.gz | tar xvzf - -C /opt/ --strip-components=1; \
-    elif [ "${TARGETARCH}" = "arm64" ]; then \
-        wget -qO- https://github.com/percona/mongodb_exporter/releases/download/v0.36.0/mongodb_exporter-0.36.0.linux-arm64.tar.gz | tar xvzf - -C /opt/ --strip-components=1; \
-    else \
-        echo "Unsupported architecture: ${TARGETARCH}"; \
-        exit 1; \
-    fi
+# Download the latest MongoDB Exporter binary based on the architecture (amd64 or arm64)
+RUN wget -qO- https://github.com/percona/mongodb_exporter/releases/latest/download/mongodb_exporter-$(curl -s https://api.github.com/repos/percona/mongodb_exporter/releases/latest | jq -r .tag_name)-linux-"${TARGETARCH}".tar.gz \
+    | tar xvzf - -C /opt/ --strip-components=1
 
 # Add the run.sh script
 ADD ./run.sh /opt/
