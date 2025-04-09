@@ -2,24 +2,20 @@
 FROM percona/mongodb_exporter:0.36 as base
 
 # Switch to root user to install dependencies
-#USER root
+USER root
 
-# Install dependencies: openssl, ca-certificates, curl, jq, bash
+# Install necessary dependencies
 RUN apt-get update && apt-get install -y \
     openssl \
     ca-certificates \
     curl \
     jq \
     bash \
+    coreutils \
     && rm -rf /var/lib/apt/lists/*
 
-# Ensure that /bin/sh exists and is linked correctly (if not already)
-RUN ln -s /bin/bash /bin/sh || true  # In case /bin/sh is already missing or broken
-
-# Add your custom run.sh script to the /opt directory
+# Add your custom run.sh script to the /opt directory and make it executable
 ADD ./run.sh /opt/
-
-# Make the script executable
 RUN chmod +x /opt/run.sh
 
 # Switch back to the non-root user (if needed)
