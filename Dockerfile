@@ -10,6 +10,8 @@ RUN apk update && apk add --no-cache \
     jq \
     && rm -rf /var/cache/apk/*
 
+RUN which bash
+
 # Stage 2: Final image with Percona MongoDB exporter
 FROM percona/mongodb_exporter:0.36.0
 
