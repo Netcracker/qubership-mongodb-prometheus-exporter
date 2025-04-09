@@ -6,7 +6,7 @@ RUN echo 'http://dl-cdn.alpinelinux.org/alpine/edge/main' > /etc/apk/repositorie
     && apk add --no-cache openssl ca-certificates curl jq bash
 
 # Download the MongoDB exporter from the official Percona GitHub releases
-RUN wget -qO- https://github.com/percona/mongodb_exporter/releases/download/v0.36.0/mongodb_exporter-0.36.0.linux-amd64.tar.gz | tar xvzf - -C /opt/ --strip-components=1
+RUN wget -qO- https://github.com/percona/mongodb_exporter/releases/download/v0.36.0/mongodb_exporter-0.36.0.linux-arm64.tar.gz | tar xvzf - -C /opt/ --strip-components=1
 
 # Add the run.sh script
 ADD ./run.sh /opt/
