@@ -13,8 +13,6 @@ RUN apk update && apk add --no-cache \
 RUN which bash
 RUN which curl
 RUN which jq
-RUN which ssl
-RUN which certs
 
 # Stage 2: Final image with Percona MongoDB exporter
 FROM percona/mongodb_exporter:0.36.0
