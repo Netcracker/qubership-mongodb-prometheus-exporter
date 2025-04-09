@@ -1,9 +1,6 @@
 # Use the percona/mongodb_exporter:0.36 as the base image
 FROM percona/mongodb_exporter:0.36 as base
 
-# Switch to root user to install dependencies
-USER root
-
 # Install necessary dependencies
 RUN apt-get update && apt-get install -y \
     openssl \
