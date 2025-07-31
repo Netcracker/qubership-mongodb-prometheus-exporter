@@ -81,9 +81,9 @@ if [[ $shard_members != "" ]]; then
 		mongodb_uri="$mongodb_uri/?tls=true&tlsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	  fi
 	  if [[ $number_of_shards != $((i+1)) ]]; then
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect.replset --collect.oplog --collect.topmetrics --mongodb.direct-connect=true --web.listen-address=:$((port+i)) &
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
 	  else
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect.replset --collect.oplog --collect.topmetrics --mongodb.direct-connect=true --web.listen-address=:$((port+i))
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i))
 	  fi
 	done
 else
