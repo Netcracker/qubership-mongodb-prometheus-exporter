@@ -37,20 +37,16 @@ if [[ ${TLS_ENABLED} = true ]]; then
 fi
 
 shard_members=$(echo "$MONGO_URI" | jq -r .shardMembers)
-echo "shard members: $shard_members"
 number_of_shards=$(echo "$MONGO_URI" | jq -r .shardMembers | jq -r 'length')
-echo "number_of_shards: $number_of_shards"
 if [[ $? != 0 ]]; then
 	echo "!! Couldn't parse shard_members"
 	exit 1
 fi
 
 cnfrs_member=$(echo "$MONGO_URI" | jq -r .cnfrsMembers)
-echo "cnfrs _ member : $cnfrs_member"
 
 if [[ $EXPORT_MONGOS = true ]]; then
 	echo "Starting exporter for mongos"
-    echo "mongo URI : $MONGOS_URI"
 	exporter_cmd="/opt/mongodb_exporter --mongodb.uri=$MONGOS_URI --compatible-mode --collect-all --web.listen-address=:9216 --mongodb.direct-connect=false"
 	if [[ "$cnfrs_member" == "" || "$cnfrs_member" == "null" ]] && [[ "$shard_members" == "" || "$shard_members" == "null" ]]; then
 	$exporter_cmd
@@ -63,7 +59,6 @@ cnfrs_member=$(echo "$MONGO_URI" | jq -r .cnfrsMembers)
 if [[ $cnfrs_member != "" && $cnfrs_member != "null" ]]; then 
 	echo "Starting exporter for $cnfrs_member on port 9217"
 	mongodb_uri="mongodb://$MONGO_MONITORING_USER:$MONGO_MONITORING_PASSWORD@$cnfrs_member"
-    echo "mongo URI CNRFS : $mongodb_uri"
 	if [[ ${TLS_ENABLED} = true ]]; then
 	  mongodb_uri="$mongodb_uri/?tls=true&lsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	fi
@@ -82,14 +77,13 @@ if [[ $shard_members != "" ]]; then
 	  fi
 	  echo "Starting exporter for $shard on port" $((port+i))
 	  mongodb_uri="mongodb://$MONGO_MONITORING_USER:$MONGO_MONITORING_PASSWORD@$shard"
-      echo "mongo URI DATARS : $mongodb_uri"
 	  if [[ ${TLS_ENABLED} = true ]]; then
 		mongodb_uri="$mongodb_uri/?tls=true&tlsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	  fi
 	  if [[ $number_of_shards != $((i+1)) ]]; then
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect.connection-status --collect.replset --collect.oplog --collect.topmetrics --mongodb.direct-connect=true --web.listen-address=:$((port+i)) &
 	  else
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i))
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect.connection-status --collect.replset --collect.oplog --collect.topmetrics --mongodb.direct-connect=true --web.listen-address=:$((port+i))
 	  fi
 	done
 else
