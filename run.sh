@@ -81,9 +81,9 @@ if [[ $shard_members != "" ]]; then
 		mongodb_uri="$mongodb_uri/?tls=true&tlsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	  fi
 	  if [[ $number_of_shards != $((i+1)) ]]; then
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collector.replicasetstatus --collector.replicasetconfig --collector.oplog --collector.topmetrics --collector.diagnosticdata --collector.currentopmetrics --collector.fcv --collector.profile --mongodb.direct-connect=true --web.listen-address=:$((port+i)) &
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collector.replicasetstatus --collector.replicasetconfig --collector.topmetrics --collector.diagnosticdata --collector.currentopmetrics --collector.fcv --collector.profile --mongodb.direct-connect=true --web.listen-address=:$((port+i)) &
 	  else
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collector.replicasetstatus --collector.replicasetconfig --collector.oplog --collector.topmetrics --collector.diagnosticdata --collector.currentopmetrics --collector.fcv --collector.profile --mongodb.direct-connect=true --web.listen-address=:$((port+i))
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collector.replicasetstatus --collector.replicasetconfig --collector.topmetrics --collector.diagnosticdata --collector.currentopmetrics --collector.fcv --collector.profile --mongodb.direct-connect=true --web.listen-address=:$((port+i))
 	  fi
 	done
 else
