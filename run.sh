@@ -29,6 +29,15 @@ MONGOS_URI="${MONGOS_URI:-mongodb://$MONGO_MONITORING_USER:$MONGO_MONITORING_PAS
 
 TLS_ENABLED=${TLS_ENABLED:-false}
 
+collectors="\
+  --collector.replicasetstatus \
+  --collector.replicasetconfig \
+  --collector.topmetrics \
+  --collector.diagnosticdata \
+  --collector.currentopmetrics \
+  --collector.fcv \
+  --collector.profile"
+
 if [[ ${TLS_ENABLED} = true ]]; then
     MONGOS_URI=("$MONGOS_URI/?tls=true&tlsCAFile=$TLS_ROOTCERT")
 
@@ -81,13 +90,12 @@ if [[ $shard_members != "" ]]; then
 		mongodb_uri="$mongodb_uri/?tls=true&tlsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	  fi
 	  if [[ $number_of_shards != $((i+1)) ]]; then
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode $collectors --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
 	  else
-	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:$((port+i))
+	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode $collectors --mongodb.direct-connect=false --web.listen-address=:$((port+i))
 	  fi
 	done
 else
 	echo "DATARS members list is empty"
 fi
-
 
