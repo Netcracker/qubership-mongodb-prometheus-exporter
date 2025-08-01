@@ -90,4 +90,3 @@ else
 	echo "DATARS members list is empty"
 fi
 
-
