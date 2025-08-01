@@ -31,12 +31,8 @@ TLS_ENABLED=${TLS_ENABLED:-false}
 
 collectors="\
   --collector.replicasetstatus \
-  --collector.replicasetconfig \
   --collector.topmetrics \
-  --collector.diagnosticdata \
-  --collector.currentopmetrics \
-  --collector.fcv \
-  --collector.profile"
+  --collector.diagnosticdata"
 
 if [[ ${TLS_ENABLED} = true ]]; then
     MONGOS_URI=("$MONGOS_URI/?tls=true&tlsCAFile=$TLS_ROOTCERT")
