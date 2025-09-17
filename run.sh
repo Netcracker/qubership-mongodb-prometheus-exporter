@@ -38,6 +38,22 @@ collectors="\
   --collector.fcv \
   --collector.profile"
 
+mongosCollectors="\
+  --collector.diagnosticdata \
+  --collector.replicasetstatus \
+  --collector.replicasetconfig \
+  --collector.dbstats \
+  --collector.dbstatsfreestorage \
+  --collector.topmetrics \
+  --collector.currentopmetrics \
+  --collector.indexstats \
+  --collector.collstats=false \
+  --collector.profile \
+  --collector.fcv \
+  --collector.shards \
+  --collector.pbm"
+      
+
 if [[ ${TLS_ENABLED} = true ]]; then
     MONGOS_URI=("$MONGOS_URI/?tls=true&tlsCAFile=$TLS_ROOTCERT")
 
@@ -56,11 +72,11 @@ cnfrs_member=$(echo "$MONGO_URI" | jq -r .cnfrsMembers)
 
 if [[ $EXPORT_MONGOS = true ]]; then
 	echo "Starting exporter for mongos"
-	exporter_cmd="/opt/mongodb_exporter --mongodb.uri=$MONGOS_URI --compatible-mode --collect-all --web.listen-address=:9216 --mongodb.direct-connect=false"
+	exporter_cmd="/opt/mongodb_exporter --mongodb.uri=$MONGOS_URI --compatible-mode $mongosCollectors --web.listen-address=:9216 --mongodb.direct-connect=false"
 	if [[ "$cnfrs_member" == "" || "$cnfrs_member" == "null" ]] && [[ "$shard_members" == "" || "$shard_members" == "null" ]]; then
-	$exporter_cmd
+	eval $exporter_cmd
 	else
-	$exporter_cmd &
+	eval $exporter_cmd &
 	fi
 fi
 
