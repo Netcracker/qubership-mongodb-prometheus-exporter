@@ -6,7 +6,12 @@ ARG TARGETARCH
 
 # Update the APK repositories to use the official Alpine repository
 RUN echo 'http://dl-cdn.alpinelinux.org/alpine/edge/main' > /etc/apk/repositories \
-    && apk add --no-cache openssl ca-certificates curl jq bash
+    && apk add --no-cache openssl ca-certificates curl jq bash 
+
+RUN echo "https://dl-cdn.alpinelinux.org/alpine/edge/main" > /etc/apk/repositories  \
+    && echo "https://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories \
+    && apk add --update --upgrade --no-cache \
+        openssl ca-certificates curl jq bash libssl3 libcrypto3
 
 # Download the latest MongoDB Exporter binary based on the architecture (amd64 or arm64)
 RUN wget -qO- https://github.com/percona/mongodb_exporter/releases/download/v0.47.1/mongodb_exporter-0.47.1.linux-"${TARGETARCH}".tar.gz | tar xvzf - -C /opt/ --strip-components=1;
