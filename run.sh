@@ -78,6 +78,13 @@ if [[ $EXPORT_MONGOS = true ]]; then
 	else
 	eval $exporter_cmd &
 	fi
+else
+    # dummy URI so exporter starts but collects nothing
+    exporter_cmd="/opt/mongodb_exporter \
+        --mongodb.uri=mongodb://127.0.0.1:27017 \
+        --web.listen-address=:9216 \
+        --compatible-mode \
+        --mongodb.direct-connect=true"
 fi
 
 cnfrs_member=$(echo "$MONGO_URI" | jq -r .cnfrsMembers)
