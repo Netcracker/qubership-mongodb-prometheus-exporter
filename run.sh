@@ -79,6 +79,7 @@ if [[ $EXPORT_MONGOS = true ]]; then
 	eval $exporter_cmd &
 	fi
 else
+	echo "Starting exporter for mongos test"
     # dummy URI so exporter starts but collects nothing
     exporter_cmd="/opt/mongodb_exporter \
         --mongodb.uri=mongodb://127.0.0.1:27017 \
