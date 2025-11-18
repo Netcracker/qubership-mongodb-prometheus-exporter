@@ -104,6 +104,8 @@ if [[ $cnfrs_member != "" && $cnfrs_member != "null" ]]; then
 	  mongodb_uri="$mongodb_uri/?tls=true&lsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	fi
 	mongodb_uri=$(add_read_pref_param "${mongodb_uri}")
+	echo "look here"
+	echo "${mongodb_uri}"
 	/opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:9217 &
 else
 	echo "CNFRS members list is empty"
@@ -123,6 +125,8 @@ if [[ $shard_members != "" ]]; then
 		mongodb_uri="$mongodb_uri/?tls=true&tlsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	  fi
 	  mongodb_uri=$(add_read_pref_param "${mongodb_uri}")
+	  echo "look here"
+	  echo "${mongodb_uri}"
 	  if [[ $number_of_shards != $((i+1)) ]]; then
 	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode $collectors --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
 	  else
