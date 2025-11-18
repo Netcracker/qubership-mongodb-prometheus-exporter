@@ -67,6 +67,9 @@ add_read_pref_param() {
   echo "$uri"
 }
 
+echo "=======Secondary preferred ====="
+echo "${SECONDARY_PREFERRED}"
+
 if [[ ${TLS_ENABLED} = true ]]; then
     MONGOS_URI=("$MONGOS_URI/?tls=true&tlsCAFile=$TLS_ROOTCERT")
 
