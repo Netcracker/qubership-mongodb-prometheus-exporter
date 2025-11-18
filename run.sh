@@ -61,7 +61,7 @@ add_read_pref_param() {
     if [[ "$uri" == *"?"* ]]; then
       uri="${uri}&readPreference=secondaryPreferred"
     else
-      uri="${uri}?readPreference=secondaryPreferred"
+      uri="${uri}/?readPreference=secondaryPreferred"
     fi
   fi
   echo "$uri"
