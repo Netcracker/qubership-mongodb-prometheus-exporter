@@ -22,6 +22,7 @@ fi
 export HTTP_AUTH="$PROM_EXPORTER_USER:$PROM_EXPORTER_PASSWORD"
 
 EXPORT_MONGOS="${EXPORT_MONGOS:-true}"
+SECONDARY_PREFERRED="${SECONDARY_PREFERRED:-false}"
 MONGO_MONITORING_USER="${MONGO_MONITORING_USER:-monitoring}"
 MONGO_MONITORING_PASSWORD="${MONGO_MONITORING_PASSWORD:-monitoring}"
 
@@ -53,6 +54,18 @@ mongosCollectors="\
   --collector.shards \
   --collector.pbm"
       
+add_read_pref_param() {
+  local uri="$1"
+  # If SECONDARY_PREFERRED=true then add readPreference=secondaryPreferred
+  if [[ "${SECONDARY_PREFERRED}" == "true" ]]; then
+    if [[ "$uri" == *"?"* ]]; then
+      uri="${uri}&readPreference=secondaryPreferred"
+    else
+      uri="${uri}?readPreference=secondaryPreferred"
+    fi
+  fi
+  echo "$uri"
+}
 
 if [[ ${TLS_ENABLED} = true ]]; then
     MONGOS_URI=("$MONGOS_URI/?tls=true&tlsCAFile=$TLS_ROOTCERT")
@@ -78,14 +91,6 @@ if [[ $EXPORT_MONGOS = true ]]; then
 	else
 	eval $exporter_cmd &
 	fi
-else
-	echo "Starting exporter for mongos test"
-    # dummy URI so exporter starts but collects nothing
-    exporter_cmd="/opt/mongodb_exporter \
-        --mongodb.uri=mongodb://127.0.0.1:27017 \
-        --web.listen-address=:9216 \
-        --compatible-mode \
-        --mongodb.direct-connect=true"
 fi
 
 cnfrs_member=$(echo "$MONGO_URI" | jq -r .cnfrsMembers)
@@ -95,6 +100,7 @@ if [[ $cnfrs_member != "" && $cnfrs_member != "null" ]]; then
 	if [[ ${TLS_ENABLED} = true ]]; then
 	  mongodb_uri="$mongodb_uri/?tls=true&lsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	fi
+	mongodb_uri=$(add_read_pref_param "${mongodb_uri}")
 	/opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode --collect-all --mongodb.direct-connect=false --web.listen-address=:9217 &
 else
 	echo "CNFRS members list is empty"
@@ -113,6 +119,7 @@ if [[ $shard_members != "" ]]; then
 	  if [[ ${TLS_ENABLED} = true ]]; then
 		mongodb_uri="$mongodb_uri/?tls=true&tlsCAFile=$TLS_ROOTCERT&tlsInsecure=true"
 	  fi
+	  mongodb_uri=$(add_read_pref_param "${mongodb_uri}")
 	  if [[ $number_of_shards != $((i+1)) ]]; then
 	  /opt/mongodb_exporter --mongodb.uri="$mongodb_uri" --compatible-mode $collectors --mongodb.direct-connect=false --web.listen-address=:$((port+i)) &
 	  else
@@ -122,3 +129,4 @@ if [[ $shard_members != "" ]]; then
 else
 	echo "DATARS members list is empty"
 fi
+
